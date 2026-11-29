@@ -24,8 +24,19 @@
 - 在 6 句短稿且同时给定 `glossary.json` 与 `style_rules.json` 的公平条件下，基础 `flash` Agent 也能完成基础润色与术语替换（`rc=0`）；
 - 本 Skill 的核心工程价值体现在：**① 无需人工事后核对**，由 `protect_restore.py` 与 `verify_polish.py` 在提交前确定性拦截数字/公式/引用/限定词篡改（7 维定义见 [method.md](method.md)）；**② 完整多格式可编辑交付**（`polished.md` + `change_log.md` + 10 项自证检查）。
 
-## 4. 如何复核（Audit Guide）
+## 4. 第二组实测：真实发表论文节选（27 句 / `3,313` 字符，含 16 句 `unchanged`）
+
+为验证在**真实论文大部分句无需改动**场景下的稳定性，我们从 `paper.pdf`（*Nat Commun* 2020 `circKcnt2`）抽取前 27 句正文/元信息，在相同 `glossary.json` 与 `style_rules.json` 下进行第二轮同模型（`flash`）公平对照：
+
+| 对照组 | 会话 ID（transcript） | 调用数 / 墙钟耗时 | 处理 / 修改句数 | `verify_polish --strict --pedantic` | `invariants_pass_rate` | 人工复核标记 & 多格式导出 |
+|-|-|-|-|-|-|-|
+| **Arm A-fair2（无 Skill）** | `de3221cc` (`arm_a2_long_polish.json`) | 9 次（17 步）/ **96 s** | 27 / 11 改（16 `unchanged`） | `rc=1`（`S010` `number_unit_drift`，脚注粘连拆出数字 `4`） | 0.963 (`26/27`) | 仅 1 个自定义 JSON |
+| **Arm B2（加载本 Skill）** | `45e0b9e0` (`arm_b2_long_polish.json`) | 14 次（24 步）/ **95 s** | 27 / 11 改（16 `unchanged`，`reason: ""`） | **`rc=0` (`0` 错 `0` 警)** | **1.000 (`27/27`)** | 主动对 `S011`/`S021`/`S022` 标 `needs_human_review: true` + 全套 5 产物 |
+
+## 5. 如何复核（Audit Guide）
 
 全部脱敏会话记录已打包于 `references/transcripts/`：
 - `references/transcripts/arm_a_fair_polish.json`（11 步 / JSON 缩进 117 行，6 次调用，`16:59:38Z → 17:00:17Z`）
 - `references/transcripts/arm_b_polish.json`（25 步 / JSON 缩进 270 行，15 次调用，`16:59:40Z → 17:00:41Z`）
+- `references/transcripts/arm_a2_long_polish.json`（17 步 / JSON 缩进 180 行，9 次调用，`17:15:25Z → 17:17:01Z`）
+- `references/transcripts/arm_b2_long_polish.json`（24 步 / JSON 缩进 258 行，14 次调用，`17:15:27Z → 17:17:02Z`）

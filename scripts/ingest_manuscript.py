@@ -84,7 +84,7 @@ def parse_pdf_sections(path: str):
         paras = []
         in_refs = False
         NOISE_LINE_RE = re.compile(
-            r"^(?:ARTICLE|OPEN|https?://\S+(?:\s+OPEN)?|NATURE\s+COMMUNICATIONS\s*\|.*|©\s*The\s+Author.*|\d{1,4})$",
+            r"^(?:ARTICLE|OPEN|https?://\S+(?:\s+OPEN)?|(?:(?:ARTICLE|REVIEW|\d{1,4})\s+)?NATURE\s+COMMUNICATIONS\s*\|.*|©\s*The\s+Author.*|.*creativecommons\.org/.*|\d{1,4})$",
             re.I,
         )
         for pno, page in enumerate(doc, 1):
@@ -93,7 +93,7 @@ def parse_pdf_sections(path: str):
                     txt = norm_space(b[4].replace("-\n", "").replace("\n", " "))
                     if not txt or NOISE_LINE_RE.match(txt):
                         continue
-                    if re.match(r"^(?:References|Bibliography)\b", txt, re.I) and len(txt) <= 40:
+                    if re.match(r"^(?:References|Bibliography)\b", txt, re.I) and (len(txt) <= 40 or re.match(r"^References\s+1\.", txt, re.I)):
                         in_refs = True
                         continue
                     if in_refs:
