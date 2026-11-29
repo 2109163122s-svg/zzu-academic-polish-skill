@@ -1,0 +1,27 @@
+skill:
+  name: weekly-skill
+  version: 1.0.0
+  domain: academic-language-polishing
+  entrypoint: ../SKILL.md
+runtime:
+  python: ">=3.10"
+  required_packages: []
+  optional_packages:
+    - pymupdf
+    - pypdf
+  optional_system_tools:
+    - pdftotext
+bundled_resources:
+  style_rules: ../references/style_rules.json
+  field_dictionary: ../references/field_dictionary.md
+  method: ../references/method.md
+  failure_modes: ../references/failure_modes.md
+  benchmark_results: ../references/benchmark_results.md
+  real_ab: ../references/real_ab.md
+  scripts:
+    - ../scripts/ingest_manuscript.py
+    - ../scripts/protect_restore.py
+    - ../scripts/verify_polish.py
+    - ../scripts/make_result.py
+    - ../scripts/benchmark_compare.py
+    - ../scripts/selftest.py

@@ -1,0 +1,29 @@
+{
+  "schema": "weekly-skill.academic_polish_rules/1",
+  "edit_types": [
+    "grammar_syntax",
+    "terminology_consistency",
+    "hedging_calibration",
+    "academic_tone",
+    "chinglish_refactoring",
+    "conciseness",
+    "punctuation_formatting",
+    "unchanged"
+  ],
+  "hedging_levels": {
+    "tentative": ["may", "might", "could", "suggest", "suggests", "suggested", "indicate", "indicates", "indicated", "appear to", "appears to", "seem to", "potentially", "possibly", "likely"],
+    "strong": ["prove", "proves", "proved", "proven", "confirm", "confirms", "confirmed", "demonstrate", "demonstrates", "demonstrated", "establish", "establishes", "definitely", "undoubtedly", "always", "never", "certainly", "guarantee"]
+  },
+  "colloquial_or_hype_terms": [
+    "a lot of", "lots of", "kind of", "sort of", "very good", "very bad", "pretty good",
+    "obviously", "clearly", "needless to say", "revolutionary", "groundbreaking", "game-changing",
+    "amazing", "huge", "super", "basically", "actually", "stuff", "things"
+  ],
+  "registers": {
+    "journal_article": {"voice": "objective formal third-person or restrained we", "hedging": "strict", "hype": "forbidden"},
+    "grant_proposal": {"voice": "persuasive yet evidence-grounded", "hedging": "calibrated", "hype": "avoid unsupported superlatives"},
+    "rebuttal": {"voice": "polite, respectful, point-by-point", "hedging": "strict", "hype": "forbidden"},
+    "thesis": {"voice": "formal, thorough, consistent terminology", "hedging": "strict", "hype": "forbidden"},
+    "abstract": {"voice": "concise, high information density", "hedging": "strict", "hype": "forbidden"}
+  }
+}
