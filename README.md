@@ -9,7 +9,7 @@
 - `scripts/verify_polish.py`：7 维确定性门禁（数值/公式/引用/限定词强度/口语化/术语一致性/修改理由）
 - `scripts/make_result.py`：全契约 `result.json` + `polished.md` + `change_log.md` + `change_log.json` + `glossary.json` 导出与校验
 - `scripts/benchmark_compare.py`：可复算 `--ab-eval` 对抗评测工具
-- `scripts/selftest.py`：27 项回归与对抗测试套件
+- `scripts/selftest.py`：30 项回归与对抗测试套件
 - `references/`：`style_rules.json`、字段字典、方法论、异常处置、Benchmark 报告、真实同模型公平 A/B 对照报告及脱敏 `transcripts/`
 - `examples/`：最小调用示例、可复算对抗评测夹具与完整示例输出
 

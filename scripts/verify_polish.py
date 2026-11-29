@@ -73,8 +73,12 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
     hedge_upgrade_cnt, hedge_drop_cnt = 0, 0
 
     for sid, ed in edits_map.items():
-        orig = ed.get("original") or (orig_sents.get(sid) or {}).get("original") or ""
+        ms_orig = (orig_sents.get(sid) or {}).get("original") or ""
+        orig = ed.get("original") or ms_orig
         pol = ed.get("polished") or ""
+        if ms_orig and orig.strip() != ms_orig.strip():
+            errors.append({"code": "original_mismatch", "sent_id": sid, "detail": f"{sid}: edits[].original does not match manuscript"})
+            orig = ms_orig
         etype = (ed.get("edit_type") or "").strip()
         reason = (ed.get("reason") or "").strip()
 
@@ -110,17 +114,18 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
         p_tent = has_any_phrase(pol, tentative_words)
         p_strong = has_any_phrase(pol, strong_words)
         hedge_issue = False
+        lost = [w for w in o_tent if w not in p_tent]
         if o_tent and p_strong and not o_strong:
             hedge_issue = True
             hedge_upgrade_cnt += 1
             msg = {"code": "hedging_overclaim", "sent_id": sid, "orig_hedges": o_tent, "new_strong": p_strong,
                    "detail": f"{sid}: tentative claim upgraded to strong claim ({o_tent} -> {p_strong})"}
             (errors if pedantic else warnings).append(msg)
-        elif o_tent and not p_tent and not p_strong:
+        elif lost and not p_strong:
             hedge_issue = True
             hedge_drop_cnt += 1
-            msg = {"code": "hedging_dropped", "sent_id": sid, "lost_hedges": o_tent,
-                   "detail": f"{sid}: tentative hedging ({o_tent}) dropped without replacement"}
+            msg = {"code": "hedging_dropped", "sent_id": sid, "lost_hedges": lost,
+                   "detail": f"{sid}: tentative hedging ({lost}) dropped without replacement"}
             (errors if pedantic else warnings).append(msg)
         elif o_strong and p_tent and not o_tent:
             hedge_issue = True

@@ -30,8 +30,10 @@
 
 | 对照组 | 会话 ID（transcript） | 调用数 / 墙钟耗时 | 处理 / 修改句数 | `verify_polish --strict --pedantic` | `invariants_pass_rate` | 人工复核标记 & 多格式导出 |
 |-|-|-|-|-|-|-|
-| **Arm A-fair2（无 Skill）** | `de3221cc` (`arm_a2_long_polish.json`) | 9 次（17 步）/ **96 s** | 27 / 11 改（16 `unchanged`） | `rc=1`（`S010` `number_unit_drift`，脚注粘连拆出数字 `4`） | 0.963 (`26/27`) | 仅 1 个自定义 JSON |
+| **Arm A-fair2（无 Skill）** | `de3221cc` (`arm_a2_long_polish.json`) | 9 次（17 步）/ **96 s** | 27 / 11 改（但对畸形句擅自重切分导致 12 处 ID 错位） | `rc=1`（**21 处错误**：12 `original_mismatch` + 5 `abbreviation` + 3 `number` + 1 `hedging_dropped`） | 错位导致契约失效 | 仅 1 个自定义 JSON |
 | **Arm B2（加载本 Skill）** | `45e0b9e0` (`arm_b2_long_polish.json`) | 14 次（24 步）/ **95 s** | 27 / 11 改（16 `unchanged`，`reason: ""`） | **`rc=0` (`0` 错 `0` 警)** | **1.000 (`27/27`)** | 主动对 `S011`/`S021`/`S022` 标 `needs_human_review: true` + 全套 5 产物 |
+
+- **真实差异结论**：基础 Agent 在遇到畸形句时倾向重新切分，导致 12/27 条 `sent_id` 与原文错位（且此前版本仅因 `S010` 上标脚注空格 `4These → 4 These` 触发的假阳性现已通过数字-字母归一化彻底消除）；本 Skill **严格保号不变**，仅对可确定的首字下沉空格（`I nnate → Innate`）做最小修正，其余畸形或断句处标为 `needs_human_review: true` 交由人工。
 
 ## 5. 如何复核（Audit Guide）
 

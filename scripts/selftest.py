@@ -183,7 +183,23 @@ def main():
         run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", hh_md, "--out", hh_dir])
         assert json.load(open(os.path.join(hh_dir, "manuscript.json"), encoding="utf-8"))["sentences_count"] == 1
 
-    print("ALL 27 ACADEMIC-POLISH REGRESSION & ADVERSARIAL SUITES PASSED!")
+        # 28. Anti-self-reference attack: altering edits[].original to match polished triggers original_mismatch
+        check_err(lambda d: d["edits"][1].__setitem__("original", "These findings prove that circKcnt2 suppresses IL-17 by 25% (Fig. 1)."), "original_mismatch")
+
+        # 29. Partial hedging drop ('suggest ... may suppress' -> 'suggest ... suppresses', keeping one hedge)
+        check_err(lambda d: d["edits"][1].__setitem__("polished", "These findings suggest that circKcnt2 suppresses IL-17 by 25% (Fig. 1)."), "hedging_dropped", pedantic=True)
+
+        # 30. Digit-letter footnote spacing normalization ('4These authors' -> '4 These authors' passes without false number_unit_drift)
+        fn_md = os.path.join(td, "fn.md")
+        open(fn_md, "w", encoding="utf-8").write("4These authors contributed equally.")
+        fn_dir = os.path.join(td, "fn_ms")
+        run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", fn_md, "--out", fn_dir])
+        fn_ms_p = os.path.join(fn_dir, "manuscript.json")
+        fn_draft_p = os.path.join(td, "fn_draft.json")
+        json.dump({"edits": [{"sent_id": "S001", "original": "4These authors contributed equally.", "polished": "4 These authors contributed equally.", "edit_type": "punctuation_formatting", "reason": "Added space after footnote marker."}]}, open(fn_draft_p, "w", encoding="utf-8"))
+        run([sys.executable, os.path.join(SCRIPTS, "verify_polish.py"), fn_ms_p, fn_draft_p, "--strict", "--pedantic"])
+
+    print("ALL 30 ACADEMIC-POLISH REGRESSION & ADVERSARIAL SUITES PASSED!")
     return 0
 
 

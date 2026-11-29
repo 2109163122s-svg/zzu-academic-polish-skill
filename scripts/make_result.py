@@ -134,13 +134,13 @@ def cmd_finalize(case_path: str, ms_path: str | None, draft_path: str | None, qa
 
     checks = [
         {"name": "manuscript_parsed", "status": "pass" if ms.get("sentences") else ("skipped" if blocked_status else "fail")},
-        {"name": "sentence_coverage_100pct", "status": "pass" if not any(er.get("code") == "missing_sentence" for er in (qa or {}).get("errors", [])) and edits else ("skipped" if blocked_status else "fail")},
-        {"name": "numbers_and_units_conserved", "status": "pass" if not any(er.get("code") == "number_unit_drift" for er in (qa or {}).get("errors", [])) and qa_passed else ("skipped" if blocked_status else "fail")},
-        {"name": "citations_and_figs_conserved", "status": "pass" if not any(er.get("code") == "citation_or_fig_drift" for er in (qa or {}).get("errors", [])) and qa_passed else ("skipped" if blocked_status else "fail")},
-        {"name": "formulas_conserved", "status": "pass" if not any(er.get("code") == "formula_corrupted" for er in (qa or {}).get("errors", [])) and qa_passed else ("skipped" if blocked_status else "fail")},
-        {"name": "hedging_conserved", "status": "pass" if (qa is not None and (qa.get("metrics") or {}).get("hedging_pass_rate", 0) == 1.0 and not any(w.get("code") in ("hedging_overclaim", "hedging_dropped", "hedging_weakened") for w in (qa or {}).get("warnings", []) + (qa or {}).get("errors", []))) else ("warn" if qa is not None else "skipped")},
-        {"name": "terminology_consistent", "status": "pass" if (qa is not None and (qa.get("metrics") or {}).get("terminology_pass_rate", 0) == 1.0 and not any(w.get("code") == "terminology_forbidden_variant" for w in (qa or {}).get("warnings", []) + (qa or {}).get("errors", []))) else ("warn" if qa is not None else "skipped")},
-        {"name": "change_log_reasons_complete", "status": "pass" if not any(er.get("code") == "missing_edit_reason" for er in (qa or {}).get("errors", [])) and qa_passed else ("skipped" if blocked_status else "fail")},
+        {"name": "sentence_coverage_100pct", "status": "pass" if (qa is not None and not any(er.get("code") in ("missing_sentence", "original_mismatch") for er in qa.get("errors", [])) and edits) else ("skipped" if blocked_status else "fail")},
+        {"name": "numbers_and_units_conserved", "status": "pass" if (qa is not None and not any(er.get("code") == "number_unit_drift" for er in qa.get("errors", []))) else ("skipped" if blocked_status else "fail")},
+        {"name": "citations_and_figs_conserved", "status": "pass" if (qa is not None and not any(er.get("code") == "citation_or_fig_drift" for er in qa.get("errors", []))) else ("skipped" if blocked_status else "fail")},
+        {"name": "formulas_conserved", "status": "pass" if (qa is not None and not any(er.get("code") == "formula_corrupted" for er in qa.get("errors", []))) else ("skipped" if blocked_status else "fail")},
+        {"name": "hedging_conserved", "status": "pass" if (qa is not None and (qa.get("metrics") or {}).get("hedging_pass_rate", 0) == 1.0 and not any(w.get("code") in ("hedging_overclaim", "hedging_dropped", "hedging_weakened") for w in qa.get("warnings", []) + qa.get("errors", []))) else ("warn" if qa is not None else "skipped")},
+        {"name": "terminology_consistent", "status": "pass" if (qa is not None and (qa.get("metrics") or {}).get("terminology_pass_rate", 0) == 1.0 and not any(w.get("code") == "terminology_forbidden_variant" for w in qa.get("warnings", []) + qa.get("errors", []))) else ("warn" if qa is not None else "skipped")},
+        {"name": "change_log_reasons_complete", "status": "pass" if (qa is not None and not any(er.get("code") == "missing_edit_reason" for er in qa.get("errors", []))) else ("skipped" if blocked_status else "fail")},
         {"name": "zero_placeholders", "status": "pass" if not any(er.get("code") == "placeholder_found" for er in (qa or {}).get("errors", [])) else "fail"},
         {"name": "qa_report_attached", "status": "pass" if qa is not None else ("skipped" if blocked_status else "fail")},
     ]

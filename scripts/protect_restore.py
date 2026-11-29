@@ -37,6 +37,7 @@ def extract_invariants(text: str) -> dict:
     urls = [m.group(0).rstrip(".,;)") for m in URL_RE.finditer(t_no_formula)]
 
     cleaned_num = BIO_ID_RE.sub(" ", CITE_CMD_RE.sub(" ", BRACKET_CITE_RE.sub(" ", FIG_TAB_RE.sub(" ", URL_RE.sub(" ", t_no_formula)))))
+    cleaned_num = re.sub(r"(?<![A-Za-z0-9_.])(\d+)(?=[A-Za-z])", r"\1 ", cleaned_num)
     nums = Counter(m.replace(",", "") for m in NUM_RE.findall(cleaned_num))
     return {
         "formulas": Counter(formulas),

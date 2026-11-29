@@ -84,14 +84,20 @@ def parse_pdf_sections(path: str):
         paras = []
         in_refs = False
         NOISE_LINE_RE = re.compile(
-            r"^(?:ARTICLE|OPEN|https?://\S+(?:\s+OPEN)?|(?:(?:ARTICLE|REVIEW|\d{1,4})\s+)?NATURE\s+COMMUNICATIONS\s*\|.*|©\s*The\s+Author.*|.*creativecommons\.org/.*|\d{1,4})$",
+            r"^(?:ARTICLE|OPEN|https?://\S+(?:\s+OPEN)?|(?:(?:ARTICLE|REVIEW|\d{1,4})\s+)?NATURE\s+COMMUNICATIONS\s*\|.*|©\s*The\s+Author.*|.*creativecommons\.org/.*|[✉\s]*e-?mail:.*|\d{6,}\(\):,;|\d{1,4})$",
             re.I,
         )
+
+        def is_figure_label(t: str) -> bool:
+            return (len(t.split()) < 5
+                    and not re.search(r"[a-z]{4,}", t)
+                    and not re.search(r"(?i)\bp\s*[<>=]|\bn\s*=|±|%", t))
+
         for pno, page in enumerate(doc, 1):
             for b in page.get_text("blocks") or []:
                 if len(b) >= 5 and isinstance(b[4], str) and b[4].strip():
                     txt = norm_space(b[4].replace("-\n", "").replace("\n", " "))
-                    if not txt or NOISE_LINE_RE.match(txt):
+                    if not txt or NOISE_LINE_RE.match(txt) or is_figure_label(txt):
                         continue
                     if re.match(r"^(?:References|Bibliography)\b", txt, re.I) and (len(txt) <= 40 or re.match(r"^References\s+1\.", txt, re.I)):
                         in_refs = True
