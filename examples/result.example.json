@@ -150,7 +150,11 @@
   "qa_summary": {
     "sentences_total": 6,
     "sentences_processed": 6,
+    "sentences_evaluated": 6,
+    "sentences_skipped": 0,
     "sentences_modified": 6,
+    "hedge_upgrade_count": 0,
+    "hedge_drop_count": 0,
     "invariants_pass_rate": 1.0,
     "hedging_pass_rate": 1.0,
     "terminology_pass_rate": 1.0
@@ -178,11 +182,11 @@
         "status": "pass"
       },
       {
-        "name": "hedging_strength_audited",
+        "name": "hedging_conserved",
         "status": "pass"
       },
       {
-        "name": "terminology_consistency_audited",
+        "name": "terminology_consistent",
         "status": "pass"
       },
       {

@@ -3,7 +3,7 @@
 
 Supports Markdown, LaTeX (.tex), plain text (.txt), DOCX, JSON, and 4-tier PDF fallback.
 Protects LaTeX formulas, abbreviations (Fig., et al., e.g., i.e., p < 0.05) during sentence segmentation.
-Exit codes: 0 ok; 2 missing/encrypted; 3 no backend; 4 no extractable text.
+Exit codes: 0 ok; 2 file not found; 3 no backend; 4 no extractable text; 5 encrypted PDF.
 """
 from __future__ import annotations
 
@@ -53,10 +53,11 @@ def split_sentences_safe(text: str) -> list[str]:
 
     t = FORMULA_RE.sub(hold_f, text)
     t = re.sub(
-        r"\b(Fig|Figs|Eq|Eqs|Tab|Ref|Refs|Sec|No|Vol|pp|et al|vs|e\.g|i\.e|ca|approx|Dr|Prof)\.\s*",
+        r"\b(Fig|Figs|Eq|Eqs|Tab|Ref|Refs|Sec|No|Vol|pp|et al|vs|e\.g|i\.e|ca|approx|Dr|Prof|[A-Z]\.[a-z])\.\s*",
         lambda m: m.group(0).replace(".", "<DOT>"),
         t,
     )
+    t = re.sub(r"\b([A-Z])\.([a-z])\.", r"\1<DOT>\2<DOT>", t)
     t = re.sub(r"(\d)\.(\d)", r"\1<DOT>\2", t)
     parts = re.split(r"(?<=[\.\?\!。？！])\s+", t)
     out = []
@@ -79,12 +80,25 @@ def parse_pdf_sections(path: str):
             pass
         doc = fitz.open(path)
         if doc.is_encrypted:
-            return None, 2, {"fatal": "encrypted", "message": "PDF is encrypted"}
+            return None, 5, {"fatal": "encrypted", "message": "PDF is encrypted"}
         paras = []
+        in_refs = False
+        NOISE_LINE_RE = re.compile(
+            r"^(?:ARTICLE|OPEN|https?://\S+(?:\s+OPEN)?|NATURE\s+COMMUNICATIONS\s*\|.*|©\s*The\s+Author.*|\d{1,4})$",
+            re.I,
+        )
         for pno, page in enumerate(doc, 1):
             for b in page.get_text("blocks") or []:
                 if len(b) >= 5 and isinstance(b[4], str) and b[4].strip():
-                    paras.append({"section": f"Page {pno}", "page": pno, "text": norm_space(b[4].replace("-\n", "").replace("\n", " "))})
+                    txt = norm_space(b[4].replace("-\n", "").replace("\n", " "))
+                    if not txt or NOISE_LINE_RE.match(txt):
+                        continue
+                    if re.match(r"^(?:References|Bibliography)\b", txt, re.I) and len(txt) <= 40:
+                        in_refs = True
+                        continue
+                    if in_refs:
+                        continue
+                    paras.append({"section": f"Page {pno}", "page": pno, "text": txt})
         doc.close()
         if not paras:
             return None, 4, {"fatal": "no_text", "message": "Scanned PDF without text layer"}
@@ -149,6 +163,19 @@ def parse_manuscript_file(path: str):
                             if norm_space(c):
                                 paras.append({"section": k.title(), "page": None, "text": norm_space(c)})
             return paras, 0, {}
+    if ext == ".tex":
+        m_beg = re.search(r"\\begin\{document\}", raw)
+        if m_beg:
+            raw = raw[m_beg.end():]
+        m_end = re.search(r"\\end\{document\}", raw)
+        if m_end:
+            raw = raw[:m_end.start()]
+        m_bib = re.search(r"\\begin\{thebibliography\}|\\bibliography\{", raw)
+        if m_bib:
+            raw = raw[:m_bib.start()]
+        # Ensure section commands start on new paragraph boundaries even when no blank lines exist
+        raw = re.sub(r"(\\((?:sub)*section\*?\{[^}]+\}))", r"\n\n\1\n\n", raw)
+
     cur_sec = "Body"
     paras = []
     for chunk in re.split(r"\n\s*\n", raw):
@@ -165,6 +192,8 @@ def parse_manuscript_file(path: str):
                 c = rest
         elif c.startswith("#"):
             cur_sec = c.lstrip("#").strip() or cur_sec
+            continue
+        if re.match(r"^(?:References|Bibliography)\b", cur_sec, re.I):
             continue
         paras.append({"section": cur_sec, "page": None, "text": norm_space(c)})
     return paras, 0, {}
@@ -293,7 +322,7 @@ def cmd_parse(input_file: str, glossary_file: str | None, out_dir: str):
                 "original": s["original"],
                 "polished": s["original"],
                 "edit_type": "unchanged",
-                "reason": "TBD",
+                "reason": "",
                 "needs_human_review": False,
             }
             for s in sentences

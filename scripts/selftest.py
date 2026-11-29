@@ -138,12 +138,18 @@ def main():
         run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", ms_p, "--glossary", g_conf_p, "--out", conf_dir])
         assert len(json.load(open(os.path.join(conf_dir, "manuscript.json"), encoding="utf-8"))["glossary_conflicts"]) == 1
 
-        # 21. LaTeX .tex parsing
+        # 21. Realistic LaTeX .tex layout without blank lines (strip preamble + exclude thebibliography)
         tex_p = os.path.join(td, "paper.tex")
-        open(tex_p, "w", encoding="utf-8").write("\\section{Introduction}\n\nWe propose MethodA \\cite{doe2024}.\n")
+        open(tex_p, "w", encoding="utf-8").write(
+            "\\documentclass{article}\n\\usepackage{amsmath}\n\\begin{document}\n"
+            "\\section{Introduction}\nWe propose MethodA \\cite{doe2024}.\n"
+            "\\begin{thebibliography}{9}\n\\bibitem{doe2024} Doe J. Published title.\n\\end{thebibliography}\n\\end{document}\n"
+        )
         tex_dir = os.path.join(td, "ms_tex")
         run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", tex_p, "--out", tex_dir])
-        assert json.load(open(os.path.join(tex_dir, "manuscript.json"), encoding="utf-8"))["sentences"][0]["section"] == "Introduction"
+        tex_ms = json.load(open(os.path.join(tex_dir, "manuscript.json"), encoding="utf-8"))
+        assert tex_ms["sentences_count"] == 1 and tex_ms["sentences"][0]["section"] == "Introduction", tex_ms
+        assert not any("documentclass" in s["original"] or "Published title" in s["original"] for s in tex_ms["sentences"])
 
         # 22-23. finalize exports result.json + polished.md + change_log.md + change_log.json + glossary.json, validate passes
         run([sys.executable, os.path.join(SCRIPTS, "make_result.py"), "finalize", "--case", case_p, "--manuscript", ms_json, "--draft", draft_p, "--qa", qa_p, "--out", res_p])
@@ -160,7 +166,24 @@ def main():
         assert json.load(open(ref_p, encoding="utf-8"))["status"] == "refused"
         assert json.loads(run([sys.executable, os.path.join(SCRIPTS, "make_result.py"), "validate", "--case", case_p, "--result", ref_p]))["valid"] is True
 
-    print("ALL 24 ACADEMIC-POLISH REGRESSION & ADVERSARIAL SUITES PASSED!")
+        # 25. Happy path: unchanged default sentences_scaffold.json passes verify_polish --strict --pedantic rc=0
+        scaf_p = os.path.join(ms_dir, "sentences_scaffold.json")
+        scaf_qa_p = os.path.join(td, "scaf_qa.json")
+        run([sys.executable, os.path.join(SCRIPTS, "verify_polish.py"), ms_json, scaf_p, "--out", scaf_qa_p, "--strict", "--pedantic"])
+        assert json.load(open(scaf_qa_p, encoding="utf-8"))["all_passed"] is True
+
+        # 26. Isolated hedging_dropped test ('suggest ... may suppress' -> 'show ... suppresses')
+        check_err(lambda d: d["edits"][1].__setitem__("polished", "These findings show that circKcnt2 suppresses IL-17 by 25% (Fig. 1)."), "hedging_dropped", pedantic=True)
+
+        # 27. Missing file returns rc=2 with fatal=not_found, and Latin abbreviation H.h. is not split
+        run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", os.path.join(td, "nonexistent.md"), "--out", os.path.join(td, "ne")], expect_rc=2)
+        hh_md = os.path.join(td, "hh.md")
+        open(hh_md, "w", encoding="utf-8").write("In brief, H.h. colonization triggers colitis.")
+        hh_dir = os.path.join(td, "hh_ms")
+        run([sys.executable, os.path.join(SCRIPTS, "ingest_manuscript.py"), "parse", hh_md, "--out", hh_dir])
+        assert json.load(open(os.path.join(hh_dir, "manuscript.json"), encoding="utf-8"))["sentences_count"] == 1
+
+    print("ALL 27 ACADEMIC-POLISH REGRESSION & ADVERSARIAL SUITES PASSED!")
     return 0
 
 

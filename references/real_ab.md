@@ -22,7 +22,7 @@
 ## 3. 诚实结论
 
 - 在 6 句短稿且同时给定 `glossary.json` 与 `style_rules.json` 的公平条件下，基础 `flash` Agent 也能完成基础润色与术语替换（`rc=0`）；
-- 本 Skill 的核心工程价值体现在：**① 无需人工事后核对**，由 `protect_restore.py` 与 `verify_polish.py` 在提交前确定性拦截数字/公式/引用/限定词篡改（见 `benchmark_compare.py --ab-eval` 对抗集：`base_agent` 7 处错误 vs `Skill` 0 错）；**② 完整多格式可编辑交付**（`polished.md` + `change_log.md` + 10 项自证检查）。
+- 本 Skill 的核心工程价值体现在：**① 无需人工事后核对**，由 `protect_restore.py` 与 `verify_polish.py` 在提交前确定性拦截数字/公式/引用/限定词篡改（7 维定义见 [method.md](method.md)）；**② 完整多格式可编辑交付**（`polished.md` + `change_log.md` + 10 项自证检查）。
 
 ## 4. 如何复核（Audit Guide）
 

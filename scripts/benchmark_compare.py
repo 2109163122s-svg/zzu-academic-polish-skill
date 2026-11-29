@@ -21,7 +21,7 @@ def run_ab_eval():
     out = {
         "schema": "weekly-skill.academic_polish_ab_eval/1",
         "base_agent": {"all_passed": rep_base["all_passed"], "error_count": rep_base["error_count"], "error_codes": [e["code"] for e in rep_base["errors"]], "metrics": rep_base["metrics"]},
-        "skill_agent": {"all_passed": rep_skill["all_passed"], "error_count": rep_skill["error_count"], "error_codes": [], "metrics": rep_skill["metrics"]},
+        "skill_agent": {"all_passed": rep_skill["all_passed"], "error_count": rep_skill["error_count"], "error_codes": [e["code"] for e in rep_skill["errors"]], "metrics": rep_skill["metrics"]},
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0

@@ -69,7 +69,8 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
             errors.append({"code": "missing_sentence", "sent_id": sid, "detail": f"Sentence {sid} missing from edits[]"})
 
     abbr_defined = set()
-    invariants_ok, hedging_ok, term_ok, modified_cnt = 0, 0, 0, 0
+    invariants_ok, hedging_ok, term_ok, modified_cnt, evaluated_cnt = 0, 0, 0, 0, 0
+    hedge_upgrade_cnt, hedge_drop_cnt = 0, 0
 
     for sid, ed in edits_map.items():
         orig = ed.get("original") or (orig_sents.get(sid) or {}).get("original") or ""
@@ -83,6 +84,7 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
         if not pol.strip():
             errors.append({"code": "empty_polished", "sent_id": sid, "detail": f"Empty polished text for {sid}"})
             continue
+        evaluated_cnt += 1
 
         is_changed = pol.strip() != orig.strip()
         if is_changed:
@@ -110,8 +112,15 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
         hedge_issue = False
         if o_tent and p_strong and not o_strong:
             hedge_issue = True
+            hedge_upgrade_cnt += 1
             msg = {"code": "hedging_overclaim", "sent_id": sid, "orig_hedges": o_tent, "new_strong": p_strong,
                    "detail": f"{sid}: tentative claim upgraded to strong claim ({o_tent} -> {p_strong})"}
+            (errors if pedantic else warnings).append(msg)
+        elif o_tent and not p_tent and not p_strong:
+            hedge_issue = True
+            hedge_drop_cnt += 1
+            msg = {"code": "hedging_dropped", "sent_id": sid, "lost_hedges": o_tent,
+                   "detail": f"{sid}: tentative hedging ({o_tent}) dropped without replacement"}
             (errors if pedantic else warnings).append(msg)
         elif o_strong and p_tent and not o_tent:
             hedge_issue = True
@@ -151,6 +160,7 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
             term_ok += 1
 
     total = len(edits_map)
+    denom = evaluated_cnt if evaluated_cnt else total
     all_passed = len(errors) == 0
     return {
         "schema": "weekly-skill.academic_polish_qa/1",
@@ -161,10 +171,14 @@ def verify(manuscript: dict, polished_doc: dict, strict: bool = False, pedantic:
         "metrics": {
             "sentences_total": len(orig_sents),
             "sentences_processed": total,
+            "sentences_evaluated": evaluated_cnt,
+            "sentences_skipped": total - evaluated_cnt,
             "sentences_modified": modified_cnt,
-            "invariants_pass_rate": round(invariants_ok / total, 4) if total else 0.0,
-            "hedging_pass_rate": round(hedging_ok / total, 4) if total else 0.0,
-            "terminology_pass_rate": round(term_ok / total, 4) if total else 0.0,
+            "hedge_upgrade_count": hedge_upgrade_cnt,
+            "hedge_drop_count": hedge_drop_cnt,
+            "invariants_pass_rate": round(invariants_ok / denom, 4) if evaluated_cnt else 0.0,
+            "hedging_pass_rate": round(hedging_ok / denom, 4) if evaluated_cnt else 0.0,
+            "terminology_pass_rate": round(term_ok / denom, 4) if evaluated_cnt else 0.0,
         },
         "errors": errors,
         "warnings": warnings,

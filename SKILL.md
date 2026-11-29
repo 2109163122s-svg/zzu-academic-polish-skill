@@ -71,7 +71,8 @@ python3 "$SKILL_DIR/scripts/make_result.py" validate --case /input/case.json --r
 ---
 
 ## 异常处置手册（Failure Modes）
-- **加密 PDF（`rc=2`）**：直接调用 `make_result.py finalize --answers '{"status":"refused","status_reason":"encrypted PDF requires password"}' --out /app/output/result.json`。
+- **路径不存在（`rc=2`, `fatal: "not_found"`）**：先核对 `stdout` 中的 `fatal` 字段，修正文件路径后重跑 `parse`，勿误判为拒答。
+- **加密 PDF（`rc=5`, `fatal: "encrypted"`）**：直接调用 `make_result.py finalize --answers '{"status":"refused","status_reason":"encrypted PDF requires password"}' --out /app/output/result.json`。
 - **纯图无文字层（`rc=4`）**：直接调用 `make_result.py finalize --answers '{"status":"undeterminable","status_reason":"scanned PDF without extractable text"}' --out /app/output/result.json`。
 - **术语表内部冲突（`glossary_conflicts`）**：保留冲突记录写入 `conflicts[]`，选定一种并标记 `needs_human_review: true`。
 - **目标文体不明确**：默认采用 `journal_article` 客观正式语域并在 `uncertainty[]` 如实注明。
