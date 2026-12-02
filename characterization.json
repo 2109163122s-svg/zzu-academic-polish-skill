@@ -1,0 +1,23 @@
+{
+  "deviations_from_paper": [
+    {
+      "aspect": "task_type",
+      "note": "本题为 Skill 创作题（学术语言润色），非论文数值复现，无待复现论文图表；deviations 记录 Skill 能力边界与假设。"
+    }
+  ],
+  "envelope": {
+    "scope": "科研文本（论文/学位论文/基金申请书/摘要/审稿回复）→ 最小编辑润色 + 逐句修改留痕 + 术语冻结 + 限定强度守恒。",
+    "inputs": ["待润色文本（纯文本/Markdown/LaTeX）", "/input/case.json（含 output_contract）", "/input/task.md"],
+    "outputs": ["result.json（polished_text + edits + terminology + hedge_changes + uncertainties）"]
+  },
+  "failure_modes": [
+    "乱码 → status=unable，定位乱码区段",
+    "公式混排 → 公式块原样保留",
+    "术语冲突 → 多数派为准，uncertainties 列出",
+    "目标文体不明 → register=unknown，默认期刊论文",
+    "限定强度被改动 → 记入 hedge_changes 并说明理由"
+  ],
+  "sensitivity": {
+    "note": "润色质量对语法正确性、语域适配、术语一致性、语义/限定强度守恒、修改留痕完整性敏感。"
+  }
+}

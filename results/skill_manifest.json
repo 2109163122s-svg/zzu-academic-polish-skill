@@ -1,0 +1,12 @@
+{
+  "skill": "academic-language-polish",
+  "challenge_id": "product-arena-02-7051d92d",
+  "files": [
+    "SKILL.md",
+    "references/hedge-strength.md",
+    "references/register-guide.md",
+    "references/terminology-template.md",
+    "examples/polish-examples.md"
+  ],
+  "notes": "Skill 以 SKILL.md 为入口（含 result.json 契约），references/ 为规则（强度守恒、语域、术语表），examples/ 为示例。"
+}

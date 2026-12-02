@@ -1,20 +1,42 @@
-# zzu-academic-polish-skill (`weekly-skill/academic-polish 1.0.0`)
+# academic-language-polish · 学术语言润色 Skill
 
-面向 **Bohrium AI Product Challenge｜写作02｜学术语言润色** 的最小编辑与语义守恒润色 Skill。
+围绕真实学术文本开发的可被 Agent 调用的 Skill。核心纪律：**改得对、说得像、没改坏、讲得清**。
 
-## 目录结构
-- `SKILL.md`：Agent 工作流、刚性锚点守恒约束与异常处置手册
-- `scripts/ingest_manuscript.py`：多格式底稿解析、公式/缩写保护切句与术语表冲突审计
-- `scripts/protect_restore.py`：LaTeX 公式、引用编号、图表指向、数值单位与 URL 刚性守恒核验
-- `scripts/verify_polish.py`：7 维确定性门禁（数值/公式/引用/限定词强度/口语化/术语一致性/修改理由）
-- `scripts/make_result.py`：全契约 `result.json` + `polished.md` + `change_log.md` + `change_log.json` + `glossary.json` 导出与校验
-- `scripts/benchmark_compare.py`：可复算 `--ab-eval` 对抗评测工具
-- `scripts/selftest.py`：30 项回归与对抗测试套件
-- `references/`：`style_rules.json`、字段字典、方法论、异常处置、Benchmark 报告、真实同模型公平 A/B 对照报告及脱敏 `transcripts/`
-- `examples/`：最小调用示例、可复算对抗评测夹具与完整示例输出
+## 用途
 
-## 快速本地验证
-```bash
-python3 scripts/selftest.py
-python3 scripts/benchmark_compare.py --ab-eval
+- 润色期刊论文、学位论文、基金申请书、英文摘要、审稿回复。
+- 最小编辑 + 逐句留痕 + 术语冻结 + 限定强度守恒，不整段重写、不改变作者主张。
+
+## 文件结构
+
 ```
+SKILL.md                              # 主 Skill（入口，含 result.json 契约）
+references/hedge-strength.md          # 限定词强度分级与守恒（没改坏核心）
+references/register-guide.md          # 五种文体语气与语域速查（说得像）
+references/terminology-template.md    # 术语表字段与样例（说得像）
+examples/polish-examples.md           # 标注为示例的 原文→改文 对照
+src/reproduce.py                      # 自检入口
+```
+
+## 调用方式
+
+加载 Skill 后，Agent 按 SKILL.md 六步流程：读输入分类→术语抽取冻结→分句最小编辑→限定强度守恒→回读校验→输出 result.json。
+
+## 输出契约
+
+`/app/output/result.json` 必含：`case_id`、`register`、`language`、`status`、`status_reason`、`polished_text`、`edits[]`（location/original/revised/type/reason）、`terminology[]`、`hedge_changes[]`、`uncertainties`。
+
+## 依赖
+
+无强制第三方包；润色由加载 Skill 的 LLM 执行，`references/` 提供规则。
+
+## 异常处理与限制
+
+- 乱码 → unable；公式混排 → 公式原样保留；术语冲突 → 多数派；文体不明 → unknown；强度改动 → hedge_changes 记录。
+- 本 Skill 只做语言层编辑，不做研究内容判断。
+
+## 最小调用示例（示意，非正式案例）
+
+输入 `/input/case.json`：`{"case_id":"demo","output_contract":{"register":"journal"},"text":"..."}`
+
+输出结构见 SKILL.md 输出契约与 `examples/polish-examples.md`。

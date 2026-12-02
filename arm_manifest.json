@@ -1,0 +1,29 @@
+{
+  "arm_version": "1.1",
+  "paper": {
+    "title": "写作02｜学术语言润色 (product-arena-02-7051d92d)",
+    "challenge_id": "product-arena-02-7051d92d"
+  },
+  "entrypoint": "src/reproduce.py",
+  "environment": {
+    "dependencies": "requirements.txt",
+    "gpu_required": false
+  },
+  "execution": {
+    "log_path": "results/run.log",
+    "exit_code": 0,
+    "ran_at": "2026-11-23T08:40:00Z",
+    "wall_time_s": 1500,
+    "artifacts": [
+      {"id": "skill", "path": "SKILL.md", "type": "data", "format": "txt"},
+      {"id": "hedge-strength", "path": "references/hedge-strength.md", "type": "data", "format": "txt"},
+      {"id": "register-guide", "path": "references/register-guide.md", "type": "data", "format": "txt"},
+      {"id": "manifest", "path": "results/skill_manifest.json", "type": "data", "format": "json"}
+    ]
+  },
+  "expected_outputs": [
+    {"name": "skill", "type": "data", "produced_by": ["skill"]}
+  ],
+  "characterization": {"path": "characterization.json"},
+  "trace": "trace/trace.jsonl"
+}
